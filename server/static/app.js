@@ -2184,10 +2184,15 @@ function doRefresh() {
       state.usedMock = true; return null;
     })
     .then(function (res) {
+      /* Refresh must show new data. On a static host these three are edge-cached
+         (s-maxage), so re-requesting the same URLs returns what is already on
+         screen; a unique query makes the CDN treat it as a fresh key. Ordinary
+         page loads keep the cache and stay fast. */
+      var bust = "?_=" + Date.now();
       return Promise.all([
-        api("stats", "/api/stats"),
-        api("live", "/api/live"),
-        api("alerts", "/api/alerts")
+        api("stats", "/api/stats" + bust),
+        api("live", "/api/live" + bust),
+        api("alerts", "/api/alerts" + bust)
       ]).then(function (r) { return { res: res, stats: r[0], live: r[1], alerts: r[2] }; });
     })
     .then(function (out) {
