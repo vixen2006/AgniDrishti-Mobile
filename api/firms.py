@@ -15,6 +15,7 @@ vercel.json rewrites these onto one function:
     GET  /api/alerts   -> ?what=alerts    clustered alerts
     GET  /api/stats    -> ?what=stats     registry counts + live block
     POST /api/refresh  -> ?what=refresh   forces a fetch, returns the meta
+    GET  /api/chips/<sid> -> ?what=chips  Sentinel-2 chip URLs for a source
     GET  /api/firms?what=diag             environment report, for debugging
 
 A fetch takes a few seconds, so responses carry s-maxage: repeat visitors hit
@@ -66,6 +67,8 @@ def _snapshot(what):
         return _read_json(os.path.join(SNAPSHOT, "alerts.json"), [])
     if what == "stats":
         return _read_json(os.path.join(SNAPSHOT, "stats.json"), {})
+    if what == "chips":
+        return {"tc": None, "swir": None, "acquired": None}
     if what == "refresh":
         # must keep the shape the dashboard reads: {"live": {...}}
         stats = _read_json(os.path.join(SNAPSHOT, "stats.json"), {}) or {}
@@ -119,10 +122,26 @@ def diagnose():
     return report
 
 
-def compute(what):
+CHIPS_META = os.path.join(ROOT, "server", "static", "chips", "chips_meta.json")
+
+
+def chips(sid):
+    """Sentinel-2 chip URLs for one source. The PNGs are static under /chips;
+    this only resolves which ones exist, so it never touches FIRMS."""
+    entry = (_read_json(CHIPS_META, {}) or {}).get(str(sid)) or {}
+    return {
+        "tc": f"/chips/{entry['tc']}" if entry.get("tc") else None,
+        "swir": f"/chips/{entry['swir']}" if entry.get("swir") else None,
+        "acquired": entry.get("acquired"),
+    }
+
+
+def compute(what, sid=None):
     """Run the live pipeline and return (payload, cache_header)."""
     if what == "diag":
         return diagnose(), CACHE_NONE
+    if what == "chips":
+        return chips(sid), "public, s-maxage=86400"
 
     from pipeline import live as live_mod
 
@@ -152,9 +171,11 @@ class handler(BaseHTTPRequestHandler):
         self._serve()
 
     def _serve(self):
-        what = (parse_qs(urlparse(self.path).query).get("what") or ["live"])[0]
+        q = parse_qs(urlparse(self.path).query)
+        what = (q.get("what") or ["live"])[0]
+        sid = (q.get("sid") or [None])[0]
         try:
-            payload, cache = compute(what)
+            payload, cache = compute(what, sid)
         except Exception as e:
             # never 500 the dashboard: serve the snapshot and say what broke
             traceback.print_exc()

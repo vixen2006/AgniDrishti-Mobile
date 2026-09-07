@@ -8,7 +8,7 @@
     "api/firms.py": {
       "maxDuration": 60,
       "memory": 1024,
-      "includeFiles": "{pipeline/**,data/processed/**,server/static/mock/*.json}"
+      "includeFiles": "{pipeline/**,data/processed/**,server/static/mock/*.json,server/static/chips/*.json}"
     }
   },
   "rewrites": [
@@ -27,6 +27,10 @@
     {
       "source": "/api/refresh",
       "destination": "/api/firms?what=refresh"
+    },
+    {
+      "source": "/api/chips/:sid",
+      "destination": "/api/firms?what=chips&sid=:sid"
     },
     {
       "source": "/api/sources",
