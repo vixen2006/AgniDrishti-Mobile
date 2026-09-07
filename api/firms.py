@@ -1,9 +1,10 @@
 """Vercel serverless function: the live NASA FIRMS path.
 
 Vercel hosts static files and short-lived functions; it cannot run the FastAPI
-server. Everything on the dashboard that never changes (the 3,074-source
-registry, timeline, replay, insights, metrics) is served as static JSON from
-server/static/mock/. Only the last-24h feed is dynamic, and that is this file.
+server. Everything on the dashboard that only changes when the pipeline reruns
+(the 3,074-source registry, timeline, replay, insights, metrics) is served as
+static JSON from server/static/mock/. Only the last-24h feed is dynamic, and
+that is this file.
 
 FIRMS sends no CORS headers, so the browser cannot fetch it directly - this
 function is the proxy that makes a live refresh possible from a static host.
@@ -14,12 +15,13 @@ vercel.json rewrites these onto one function:
     GET  /api/alerts   -> ?what=alerts    clustered alerts
     GET  /api/stats    -> ?what=stats     registry counts + live block
     POST /api/refresh  -> ?what=refresh   forces a fetch, returns the meta
+    GET  /api/firms?what=diag             environment report, for debugging
 
 A fetch takes a few seconds, so responses carry s-maxage: repeat visitors hit
 Vercel's edge cache instead of re-running the pipeline. Refresh bypasses it.
 
-If FIRMS is unreachable the bundled snapshot is returned with
-"degraded": true rather than an error, so the dashboard always renders.
+If anything fails, the bundled snapshot is returned with "degraded": true and
+an "error" string rather than a 500, so the dashboard always renders.
 """
 from __future__ import annotations
 
@@ -37,9 +39,12 @@ if ROOT not in sys.path:
 PROCESSED = os.path.join(ROOT, "data", "processed")
 SNAPSHOT = os.path.join(ROOT, "server", "static", "mock")
 
-# a live fetch is a few seconds; let the edge absorb repeat traffic
 CACHE_LIVE = "public, s-maxage=300, stale-while-revalidate=900"
 CACHE_NONE = "no-store"
+
+# files pipeline.live reads; the diag endpoint reports on exactly these
+NEEDED = ["cells_index.csv", "background_cells.csv", "sources_classified.csv",
+          "alerts.json", "registry_meta.json"]
 
 
 def _read_json(path, default=None):
@@ -51,17 +56,23 @@ def _read_json(path, default=None):
 
 
 def _snapshot(what):
-    """Bundled fallback so the page still renders when FIRMS is down."""
+    """Bundled fallback so the page still renders when the live path fails."""
     if what == "alerts":
         return _read_json(os.path.join(SNAPSHOT, "alerts.json"), [])
     if what == "stats":
         return _read_json(os.path.join(SNAPSHOT, "stats.json"), {})
+    if what == "refresh":
+        # must keep the shape the dashboard reads: {"live": {...}}
+        stats = _read_json(os.path.join(SNAPSHOT, "stats.json"), {}) or {}
+        live = stats.get("live") or {}
+        return {"live": {"fetched_at": live.get("fetched_at"),
+                         "n_detections": live.get("n_detections", 0),
+                         "n_alerts": live.get("n_alerts", 0)}}
     return _read_json(os.path.join(SNAPSHOT, "live.json"),
                       {"type": "FeatureCollection", "features": []})
 
 
 def _registry_stats():
-    """Static half of /api/stats - counts that only change when the pipeline reruns."""
     stats = _read_json(os.path.join(SNAPSHOT, "stats.json"), {}) or {}
     meta = _read_json(os.path.join(PROCESSED, "registry_meta.json"))
     if meta:
@@ -72,8 +83,42 @@ def _registry_stats():
     return stats
 
 
+def diagnose():
+    """Report what the Lambda can actually see. Answers the two things that
+    break a bundled function: missing files and unimportable modules."""
+    report = {
+        "python": sys.version.split()[0],
+        "cwd": os.getcwd(),
+        "root": ROOT,
+        "root_entries": sorted(os.listdir(ROOT))[:40] if os.path.isdir(ROOT) else None,
+        "processed_dir_exists": os.path.isdir(PROCESSED),
+        "snapshot_dir_exists": os.path.isdir(SNAPSHOT),
+        "data_files": {}, "imports": {},
+    }
+    for name in NEEDED:
+        p = os.path.join(PROCESSED, name)
+        report["data_files"][name] = os.path.getsize(p) if os.path.exists(p) else None
+    for mod in ("numpy", "pandas", "sklearn", "pipeline", "pipeline.config",
+                "pipeline.feeds", "pipeline.live"):
+        try:
+            __import__(mod)
+            report["imports"][mod] = "ok"
+        except Exception as e:
+            report["imports"][mod] = f"{type(e).__name__}: {e}"
+    try:
+        from pipeline.config import DATA, PROCESSED as P
+        report["pipeline_paths"] = {"DATA": str(DATA), "PROCESSED": str(P),
+                                    "processed_exists": os.path.isdir(str(P))}
+    except Exception as e:
+        report["pipeline_paths"] = f"{type(e).__name__}: {e}"
+    return report
+
+
 def compute(what):
     """Run the live pipeline and return (payload, cache_header)."""
+    if what == "diag":
+        return diagnose(), CACHE_NONE
+
     from pipeline import live as live_mod
 
     result = live_mod.run(write=False)
@@ -102,22 +147,20 @@ class handler(BaseHTTPRequestHandler):
         self._serve()
 
     def _serve(self):
-        query = parse_qs(urlparse(self.path).query)
-        what = (query.get("what") or ["live"])[0]
-
+        what = (parse_qs(urlparse(self.path).query).get("what") or ["live"])[0]
         try:
             payload, cache = compute(what)
-            status = 200
-        except Exception:
-            # never 500 the dashboard: fall back to the bundled snapshot
+        except Exception as e:
+            # never 500 the dashboard: serve the snapshot and say what broke
             traceback.print_exc()
             payload = _snapshot(what)
             if isinstance(payload, dict):
                 payload["degraded"] = True
-            cache, status = CACHE_NONE, 200
+                payload["error"] = f"{type(e).__name__}: {e}"[:300]
+            cache = CACHE_NONE
 
         body = json.dumps(payload).encode("utf-8")
-        self.send_response(status)
+        self.send_response(200)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", cache)
