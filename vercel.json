@@ -4,37 +4,75 @@
   "buildCommand": null,
   "installCommand": null,
   "outputDirectory": "server/static",
-
   "functions": {
     "api/firms.py": {
       "maxDuration": 60,
       "memory": 1024,
-      "includeFiles": "{pipeline/**,data/processed/cells_index.csv,data/processed/background_cells.csv,data/processed/sources_classified.csv,data/processed/alerts.json,data/processed/registry_meta.json,server/static/mock/live.json,server/static/mock/alerts.json,server/static/mock/stats.json}"
+      "includeFiles": "{pipeline/**,data/processed/**,server/static/mock/*.json}"
     }
   },
-
   "rewrites": [
-    { "source": "/api/live",     "destination": "/api/firms?what=live" },
-    { "source": "/api/alerts",   "destination": "/api/firms?what=alerts" },
-    { "source": "/api/stats",    "destination": "/api/firms?what=stats" },
-    { "source": "/api/refresh",  "destination": "/api/firms?what=refresh" },
-
-    { "source": "/api/sources",   "destination": "/mock/sources.json" },
-    { "source": "/api/timeline",  "destination": "/mock/timeline.json" },
-    { "source": "/api/replay",    "destination": "/mock/replay.json" },
-    { "source": "/api/insights",  "destination": "/mock/insights.json" },
-    { "source": "/api/metrics",   "destination": "/mock/metrics.json" },
-    { "source": "/api/anomalies", "destination": "/features/mock/anomalies.json" }
+    {
+      "source": "/api/live",
+      "destination": "/api/firms?what=live"
+    },
+    {
+      "source": "/api/alerts",
+      "destination": "/api/firms?what=alerts"
+    },
+    {
+      "source": "/api/stats",
+      "destination": "/api/firms?what=stats"
+    },
+    {
+      "source": "/api/refresh",
+      "destination": "/api/firms?what=refresh"
+    },
+    {
+      "source": "/api/sources",
+      "destination": "/mock/sources.json"
+    },
+    {
+      "source": "/api/timeline",
+      "destination": "/mock/timeline.json"
+    },
+    {
+      "source": "/api/replay",
+      "destination": "/mock/replay.json"
+    },
+    {
+      "source": "/api/insights",
+      "destination": "/mock/insights.json"
+    },
+    {
+      "source": "/api/metrics",
+      "destination": "/mock/metrics.json"
+    },
+    {
+      "source": "/api/anomalies",
+      "destination": "/features/mock/anomalies.json"
+    }
   ],
-
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "geolocation=()" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "geolocation=()"
+        }
       ]
     }
   ]
