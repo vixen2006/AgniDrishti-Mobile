@@ -122,6 +122,53 @@ def diagnose():
     return report
 
 
+_STATE_READY = False
+
+
+def _ensure_state(with_live=True):
+    """Populate the FastAPI server's _state well enough for routes_evidence.
+
+    The evidence pack is built from the same in-memory state the server holds.
+    sources.json in the snapshot is byte-for-byte what _load_sources builds, so
+    the registry half costs nothing; the monthly series comes from CSV, and the
+    live half is the pipeline run this function already does elsewhere.
+    """
+    global _STATE_READY
+    from server.core import _state
+
+    if not _STATE_READY:
+        fc = _read_json(os.path.join(SNAPSHOT, "sources.json"), {}) or {}
+        feats = fc.get("features", [])
+        if not feats:
+            raise RuntimeError("sources snapshot missing; cannot build evidence")
+        _state["sources_props"] = {f["properties"]["id"]: f["properties"] for f in feats}
+        _state["coords"] = {f["properties"]["id"]: f["geometry"]["coordinates"]
+                            for f in feats}
+        import pandas as pd
+        m = pd.read_csv(os.path.join(PROCESSED, "source_monthly.csv"))
+        _state["monthly"] = {
+            int(sid): [{"ym": f"{ym // 100}-{ym % 100:02d}", "n": int(n)}
+                       for ym, n in zip(g.ym, g.n)]
+            for sid, g in m.groupby("sid")
+        }
+        _STATE_READY = True
+
+    if with_live and _state.get("live_geojson") is None:
+        from pipeline import live as live_mod
+        r = live_mod.run(write=False)
+        _state["live_geojson"] = r["geojson"]
+        _state["live_meta"] = r["meta"]
+    return _state
+
+
+def evidence(kind, ident):
+    """Render the print-ready evidence pack. Returns HTML, not JSON."""
+    _ensure_state()
+    from server import routes_evidence as rev
+    out = rev.evidence_source(int(ident)) if kind == "source" else rev.evidence_alert(ident)
+    return out if isinstance(out, str) else getattr(out, "body", b"").decode("utf-8")
+
+
 CHIPS_META = os.path.join(ROOT, "server", "static", "chips", "chips_meta.json")
 
 
@@ -136,12 +183,14 @@ def chips(sid):
     }
 
 
-def compute(what, sid=None):
+def compute(what, sid=None, kind=None):
     """Run the live pipeline and return (payload, cache_header)."""
     if what == "diag":
         return diagnose(), CACHE_NONE
     if what == "chips":
         return chips(sid), "public, s-maxage=86400"
+    if what == "evidence":
+        return evidence(kind, sid), CACHE_LIVE
 
     from pipeline import live as live_mod
 
@@ -174,20 +223,38 @@ class handler(BaseHTTPRequestHandler):
         q = parse_qs(urlparse(self.path).query)
         what = (q.get("what") or ["live"])[0]
         sid = (q.get("sid") or [None])[0]
+        kind = (q.get("kind") or ["source"])[0]
         try:
-            payload, cache = compute(what, sid)
+            payload, cache = compute(what, sid, kind)
         except Exception as e:
             # never 500 the dashboard: serve the snapshot and say what broke
             traceback.print_exc()
+            if what == "evidence":
+                payload = ("<h1>Evidence pack unavailable</h1><p>"
+                           + f"{type(e).__name__}: {e}"[:300] + "</p>")
+                cache = CACHE_NONE
+                body = payload.encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", cache)
+                self.end_headers()
+                self.wfile.write(body)
+                return
             payload = _snapshot(what)
             if isinstance(payload, dict):
                 payload["degraded"] = True
                 payload["error"] = f"{type(e).__name__}: {e}"[:300]
             cache = CACHE_NONE
 
-        body = json.dumps(payload).encode("utf-8")
+        if isinstance(payload, str):        # evidence pack is HTML
+            body = payload.encode("utf-8")
+            ctype = "text/html; charset=utf-8"
+        else:
+            body = json.dumps(payload).encode("utf-8")
+            ctype = "application/json; charset=utf-8"
         self.send_response(200)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", cache)
         self.send_header("X-Content-Type-Options", "nosniff")

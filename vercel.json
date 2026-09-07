@@ -33,6 +33,14 @@
       "destination": "/api/firms?what=chips&sid=:sid"
     },
     {
+      "source": "/api/evidence/source/:sid",
+      "destination": "/api/firms?what=evidence&kind=source&sid=:sid"
+    },
+    {
+      "source": "/api/evidence/alert/:sid",
+      "destination": "/api/firms?what=evidence&kind=alert&sid=:sid"
+    },
+    {
       "source": "/api/sources",
       "destination": "/mock/sources.json"
     },

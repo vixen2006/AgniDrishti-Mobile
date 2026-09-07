@@ -9,13 +9,21 @@ decks/qa/
 .playwright-mcp/
 *.log
 
-# Bulk pipeline output stays out of git, except the few small files the Vercel
-# serverless function needs to classify a live FIRMS fetch (~8 MB total).
+# Bulk pipeline output stays out of git, except what the Vercel serverless
+# function needs: the live FIRMS path and the evidence pack (~16 MB total).
 data/processed/*
 !data/processed/cells_index.csv
 !data/processed/background_cells.csv
 !data/processed/sources_classified.csv
+!data/processed/source_monthly.csv
+!data/processed/explanations.json
+!data/processed/anomalies.json
 !data/processed/alerts.json
 !data/processed/registry_meta.json
+
+# only the chip manifest; the images themselves are served from server/static
+!data/processed/chips/
+data/processed/chips/*
+!data/processed/chips/chips_meta.json
 
 *.pkl
