@@ -6,9 +6,12 @@ ROOT = Path(__file__).resolve().parent.parent
 # AGNI_DATA_DIR lets a host point at a slimmed-down data tree; the Vercel
 # function bundles only the few files the live path reads.
 DATA = Path(os.environ["AGNI_DATA_DIR"]) if os.environ.get("AGNI_DATA_DIR") else ROOT / "data"
-RAW_FIRMS = DATA / "raw" / "firms"
-RAW_LABELS = DATA / "raw" / "labels"
-RAW_LIVE = DATA / "raw" / "live"
+# AGNI_RAW_DIR moves the download cache off the data tree. A serverless host
+# mounts the deployment read-only, so the live feed's cache must live in /tmp.
+RAW = Path(os.environ["AGNI_RAW_DIR"]) if os.environ.get("AGNI_RAW_DIR") else DATA / "raw"
+RAW_FIRMS = RAW / "firms"
+RAW_LABELS = RAW / "labels"
+RAW_LIVE = RAW / "live"
 PROCESSED = DATA / "processed"
 
 # India bounding box (W, S, E, N)

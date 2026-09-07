@@ -36,6 +36,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
+# The deployment is mounted read-only; only /tmp is writable. pipeline.feeds
+# caches each satellite CSV under RAW_LIVE, so send that to /tmp before any
+# pipeline import reads the config.
+os.environ.setdefault("AGNI_RAW_DIR", "/tmp/agni-raw")
+
 PROCESSED = os.path.join(ROOT, "data", "processed")
 SNAPSHOT = os.path.join(ROOT, "server", "static", "mock")
 
