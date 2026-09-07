@@ -1,0 +1,213 @@
+/* AgniDrishti — jurisdiction / weekly-report / GRAP-kiln feature styles.
+   Uses the app's design tokens; the two panels sit below #toolbar2 so the
+   secondary toolbar stays reachable while a state or GRAP view is open. */
+
+#jur-state-panel,
+#jur-grap-panel {
+  top: var(--panel-top, 110px);            /* below header + toolbar2 (app.js publishes both) */
+  right: 10px;
+  width: 324px;
+  max-height: calc(100vh - var(--panel-top, 110px) - 20px);
+  display: flex;
+  flex-direction: column;
+  z-index: 21;   /* the source panel (22) opens above these */
+}
+#jur-state-panel h2,
+#jur-grap-panel h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.jur-body { padding: 8px 12px 12px; overflow-y: auto; }
+.jur-title {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.2;
+  margin: 2px 0 2px;
+}
+.jur-sub {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-bottom: 9px;
+}
+.jur-grid3 { grid-template-columns: repeat(3, 1fr); }
+.jur-h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 10px 0 5px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.jur-cls-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  font-size: 12px;
+}
+.jur-cls-row .lbl { flex: 1; }
+.jur-cls-row .cnt {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* tables reuse .mm-table cell styles; rows here are clickable */
+.jur-table { font-size: 11.5px; }
+.jur-table th, .jur-table td { padding: 4px 7px; }
+.jur-table td.mono { font-family: var(--mono); font-size: 10.5px; }
+.jur-table tbody tr[data-d],
+.jur-table tbody tr[data-report] { cursor: pointer; }
+.jur-table tbody tr[data-d]:hover td,
+.jur-table tbody tr[data-d]:focus-visible td,
+.jur-table tbody tr[data-report]:hover td { background: var(--panel-2); }
+.jur-table a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.jur-table a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.jur-table a.jur-json {
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 10px;
+  color: var(--muted);
+  margin-left: 6px;
+}
+.jur-scroll { max-height: 40vh; overflow-y: auto; }
+.jur-table button.jur-focus {
+  margin-left: 8px;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  font-weight: 600;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+}
+.jur-table button.jur-focus:hover { background: var(--panel-2); color: var(--accent); }
+
+.jur-actions { display: flex; gap: 8px; margin: 12px 0 8px; }
+.jur-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+.jur-btn:hover { background: var(--panel-2); }
+.jur-btn.primary { color: var(--accent); border-color: var(--accent); }
+
+/* floating hover label (state / district under the cursor) */
+.jur-hover {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
+  box-shadow: var(--shadow);
+  white-space: nowrap;
+}
+.jur-hover b { font-family: var(--sans); font-weight: 600; font-size: 11.5px; }
+
+/* reports modal (reuses .modal-overlay / .modal from style.css) */
+#jur-modal .modal { width: min(600px, 100%); }
+.jur-mm-top { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+.jur-mm-note { flex: 1; border: 0; padding: 0; margin: 0; }
+.jur-seg { flex: none; width: 168px; margin: 0; }
+.jur-mm-empty { color: var(--muted); font-size: 12px; padding: 8px 0; }
+
+/* GRAP panel */
+.jur-note { margin: 4px 0 12px; font-size: 11.5px; }
+.jur-legend {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--muted);
+  margin: 0 0 6px;
+}
+.jur-halo {
+  flex: none;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  border: 2px solid #B8860B;
+  background: rgba(232, 178, 92, 0.25);
+}
+.jur-rank { padding: 5px 6px; }
+.jur-rank-n {
+  flex: none;
+  width: 20px;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
+  color: var(--muted);
+  padding-top: 1px;
+}
+.jur-rank .ins-meta strong { color: var(--amber-ink); font-weight: 600; }
+.jur-stages td:last-child a { font-size: 13px; }
+.jur-dim { opacity: 0.55; }
+.jur-foot {
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--muted);
+  margin: 4px 0 2px;
+}
+
+/* jurisdiction row appended to the source panel */
+.jur-sp {
+  margin-top: 8px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.jur-sp .lnk {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  font-family: var(--sans);
+}
+
+@media (max-width: 760px) {
+  #jur-state-panel,
+  #jur-grap-panel {
+    width: min(324px, calc(100vw - 20px));
+    top: auto;
+    /* toolbar2 docks at the bottom (64 px) and wraps to two rows at 390 px */
+    bottom: calc(64px + var(--toolbar2-h, 42px) + 8px);
+    max-height: min(52vh, calc(100vh - var(--topbar-bottom, 60px) - var(--toolbar2-h, 42px) - 82px));
+  }
+  .jur-mm-top { flex-direction: column; }
+}

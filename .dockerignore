@@ -1,0 +1,24 @@
+# never bake secrets or bulk data into the image (data/ is a volume)
+.env
+.env.*
+data/raw
+data/processed
+data/**/*.rar
+decks
+docs
+
+# dev noise
+.git
+.github
+.venv
+venv
+__pycache__
+**/__pycache__
+*.pyc
+*.pyo
+.pytest_cache
+.ruff_cache
+.mypy_cache
+tests
+node_modules
+*.log

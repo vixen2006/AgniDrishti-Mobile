@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgniDrishti — National Thermal Source Intelligence</title>
+<script>
+/* set theme before first paint: stored choice, else OS preference */
+(function () {
+  var t;
+  try { t = localStorage.getItem("agni_theme"); } catch (e) {}
+  if (t !== "light" && t !== "dark") {
+    t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23C2501B'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+<!-- FEATURE_STYLES: feature modules append one <link> each below this line -->
+<link rel="stylesheet" href="features/jurisdiction.css">
+<link rel="stylesheet" href="features/demo.css">
+<link rel="stylesheet" href="features/alerts2.css">
+</head>
+<body>
+
+<div id="map" aria-label="Map of thermal sources across India"></div>
+
+<header id="topbar" class="panel">
+  <div class="brand">
+    <span class="wordmark">AgniDrishti<span class="mark-dot">.</span></span>
+    <span class="tagline">National Thermal Source Intelligence</span>
+  </div>
+  <div class="chips" aria-live="polite">
+    <span class="chip"><span class="k">Sources</span><span class="v" id="chip-sources">—</span></span>
+    <span class="chip"><span class="k" id="chip-live-k">Live 24 h</span><span class="v" id="chip-live">—</span></span>
+    <button class="chip" id="chip-alerts-btn" title="Open alerts drawer">
+      <span class="k">Alerts</span><span class="v" id="chip-alerts">—</span>
+    </button>
+    <span class="chip"><span class="k">Updated</span><span class="v" id="chip-updated">—</span></span>
+  </div>
+  <div class="actions">
+    <div id="search-wrap">
+      <input id="src-search" type="search" autocomplete="off" spellcheck="false"
+             placeholder="Search sources…" aria-label="Search sources"
+             role="combobox" aria-expanded="false" aria-controls="search-results">
+      <div id="search-results" class="panel" role="listbox" hidden></div>
+    </div>
+    <button id="btn-timeline" title="10-year archive animation" aria-pressed="false">Timeline</button>
+    <button id="btn-insights" title="Newly active &amp; gone-dark sources" aria-pressed="false">Insights</button>
+    <button id="btn-3d" title="3D terrain &amp; thermal skyline" aria-pressed="false">3D</button>
+    <button id="btn-model" title="Classifier metrics &amp; validation">Model</button>
+    <button id="btn-refresh" title="Fetch latest detections">Refresh</button>
+    <button id="btn-theme" aria-label="Toggle light / dark theme" title="Toggle theme">◐</button>
+  </div>
+</header>
+
+<div id="toolbar2" class="panel" hidden aria-label="Feature tools"></div>
+
+<div id="stale-notice" hidden role="status">
+  Snapshot — live feed last fetched <span class="ts" id="stale-ts">—</span>
+</div>
+
+<div id="replay-notice" hidden role="status">
+  <span class="tag">REPLAY</span> — archive data <span class="ts" id="replay-window">—</span>, not live
+</div>
+
+<aside id="legend" class="panel" aria-label="Layer legend">
+  <h2>Source classes</h2>
+  <div id="legend-classes"></div>
+  <div class="legend-note" id="legend-3d-note" hidden>column height = detections (2015–2024)</div>
+  <hr class="legend-sep">
+  <div class="seg" id="seg-mode" role="group" aria-label="Detections dataset">
+    <button class="seg-btn active" data-mode="live" aria-pressed="true">Live 24 h</button>
+    <button class="seg-btn" data-mode="replay" aria-pressed="false">Peak-season replay</button>
+  </div>
+  <label class="legend-row">
+    <input type="checkbox" id="toggle-live" checked>
+    <span class="swatch" style="background:var(--live-key)"></span>
+    <span class="lbl" id="toggle-live-lbl">Live detections (24 h)</span>
+    <span class="cnt" id="legend-live-cnt"></span>
+  </label>
+  <div class="legend-key"><span class="key-alert"></span><span>Alert — abnormal event</span></div>
+</aside>
+
+<div id="seg-basemap" class="seg panel" role="group" aria-label="Basemap">
+  <button class="seg-btn active" data-basemap="map" aria-pressed="true">Map</button>
+  <button class="seg-btn" data-basemap="sat" aria-pressed="false">Satellite</button>
+</div>
+<button id="btn-globe" class="panel" aria-pressed="true"
+        title="Globe projection for zoomed-out views (flattens past zoom 6; 3D is always flat)">Globe</button>
+
+<div id="timeline-bar" class="panel" hidden aria-label="Archive timeline">
+  <button id="tl-play" aria-label="Play animation" title="Play / pause">▶</button>
+  <input id="tl-slider" type="range" min="0" max="119" value="0" step="1"
+         aria-label="Archive month">
+  <div class="tl-readout">
+    <span class="tl-month" id="tl-month">—</span>
+    <span class="tl-total" id="tl-total">—</span>
+  </div>
+  <span class="tl-caption">archive animation 2015–2024</span>
+  <button class="btn-close" id="btn-tl-close" aria-label="Close timeline">✕</button>
+</div>
+
+<aside id="insights-panel" class="panel" hidden aria-label="Change intelligence">
+  <div class="drawer-head">
+    <h2>Change intelligence</h2>
+    <button class="btn-close" id="btn-ins-close" aria-label="Close insights panel">✕</button>
+  </div>
+  <div id="ins-body"></div>
+</aside>
+
+<aside id="alerts-drawer" class="panel" hidden aria-label="Active alerts">
+  <div class="drawer-head">
+    <h2>Active alerts</h2>
+    <button class="btn-close" id="btn-alerts-close" aria-label="Close alerts drawer">✕</button>
+  </div>
+  <ol id="alerts-list"></ol>
+</aside>
+
+<aside id="source-panel" class="panel" hidden aria-label="Source details">
+  <div class="sp-head">
+    <h2 id="sp-name">—</h2>
+    <button class="btn-close" id="btn-sp-close" aria-label="Close source panel">✕</button>
+  </div>
+  <div class="sp-body" id="sp-body"></div>
+</aside>
+
+<div id="toast" hidden role="status"></div>
+
+<div id="model-modal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="mm-title">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="mm-title">Classification model</h2>
+      <button class="btn-close" id="btn-model-close" aria-label="Close model dialog">✕</button>
+    </div>
+    <div class="modal-body" id="mm-body"></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
+<!-- mock/mockdata.js (embedded offline payloads) is injected on demand by app.js when a ./mock/*.json fetch fails -->
+<script src="app.js"></script>
+<!-- FEATURE_SCRIPTS: feature modules append one <script src="features/..."> each below this line -->
+<script src="features/jurisdiction.js"></script>
+<script src="features/demo.js"></script>
+<script src="features/alerts2.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+filterwarnings = [
+    "ignore::DeprecationWarning:fastapi.*",
+    "ignore::DeprecationWarning:starlette.*",
+    "ignore:(?s).*on_event is deprecated:DeprecationWarning",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["data", "decks", "docs", "server/static", ".venv"]
+
+[tool.ruff.lint]
+# pyflakes + pycodestyle (incl. E501 at 100 cols) + bugbear basics
+select = ["E", "F", "W", "B006", "B007", "B011", "B018"]
+ignore = ["E731"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]
+# HTML/SVG templating in f-strings: long lines are the readable form here
+"server/routes_evidence.py" = ["E501"]
+"server/routes_jurisdiction.py" = ["E501"]
+# researched CAQM GRAP windows: source URLs and notes are kept on one line each
+"pipeline/grap.py" = ["E501"]

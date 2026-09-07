@@ -1,0 +1,21 @@
+.env
+data/raw/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+decks/qa/
+.playwright-mcp/
+*.log
+
+# Bulk pipeline output stays out of git, except the few small files the Vercel
+# serverless function needs to classify a live FIRMS fetch (~8 MB total).
+data/processed/*
+!data/processed/cells_index.csv
+!data/processed/background_cells.csv
+!data/processed/sources_classified.csv
+!data/processed/alerts.json
+!data/processed/registry_meta.json
+
+*.pkl

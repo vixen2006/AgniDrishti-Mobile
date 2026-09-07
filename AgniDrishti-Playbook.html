@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgniDrishti Playbook</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+  :root{
+    --bg:#FAF7F2; --surface:#F1EBE1; --surface2:#E9E1D3; --ink:#20242C; --ink-soft:#5A5F6B;
+    --accent:#C2501B; --accent-deep:#9A3E13; --teal:#17685E; --line:#DCD3C4;
+    --good:#1F7A46; --warn:#A6690F; --bad:#A8321E; --mono-bg:#EFE8DB; --chip-ink:#FAF7F2;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#14171E; --surface:#1C2028; --surface2:#232834; --ink:#EAE6DE; --ink-soft:#A7ABB5;
+      --accent:#E8703A; --accent-deep:#F08A55; --teal:#4FB3A5; --line:#2E3440;
+      --good:#55B37E; --warn:#D9A24A; --bad:#E06B52; --mono-bg:#1A1E26; --chip-ink:#14171E;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#14171E; --surface:#1C2028; --surface2:#232834; --ink:#EAE6DE; --ink-soft:#A7ABB5;
+    --accent:#E8703A; --accent-deep:#F08A55; --teal:#4FB3A5; --line:#2E3440;
+    --good:#55B37E; --warn:#D9A24A; --bad:#E06B52; --mono-bg:#1A1E26; --chip-ink:#14171E;
+  }
+  body{background:var(--bg); color:var(--ink); font:16px/1.65 "IBM Plex Sans",system-ui,sans-serif; margin:0;}
+  .wrap{max-width:1000px; margin:0 auto; padding:48px 24px 96px;}
+  header.hero{border-bottom:3px solid var(--accent); padding-bottom:28px; margin-bottom:40px;}
+  .eyebrow{font:600 12px/1.4 "IBM Plex Mono",monospace; letter-spacing:.14em; text-transform:uppercase; color:var(--teal);}
+  h1{font:900 clamp(34px,6vw,58px)/1.05 Archivo,system-ui,sans-serif; margin:10px 0 14px; letter-spacing:-.015em; text-wrap:balance;}
+  h1 .amber{color:var(--accent);}
+  .sub{max-width:76ch; color:var(--ink-soft); font-size:17px; margin:0;}
+  .meta{display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:18px; font:400 13px/1.5 "IBM Plex Mono",monospace; color:var(--ink-soft);}
+  .meta b{color:var(--ink); font-weight:600;}
+  h2{font:800 26px/1.2 Archivo,system-ui,sans-serif; margin:0 0 6px; letter-spacing:-.01em; text-wrap:balance;}
+  h3{font:800 18px/1.3 Archivo,system-ui,sans-serif; margin:26px 0 8px;}
+  h4{font:600 15px/1.4 "IBM Plex Sans",sans-serif; margin:18px 0 6px;}
+  section{margin:52px 0;}
+  .sechead{display:flex; align-items:baseline; gap:14px; border-bottom:1px solid var(--line); padding-bottom:10px; margin-bottom:20px;}
+  .secnum{font:600 13px/1 "IBM Plex Mono",monospace; color:var(--accent); white-space:nowrap;}
+  p{max-width:76ch; margin:10px 0;}
+  ul,ol{max-width:76ch; padding-left:22px;} li{margin:6px 0;}
+  a{color:var(--teal); text-decoration-thickness:1px; text-underline-offset:2px;}
+  .chip{display:inline-block; font:600 11px/1 "IBM Plex Mono",monospace; letter-spacing:.06em; padding:4px 8px; border-radius:3px; color:var(--chip-ink); vertical-align:middle;}
+  .chip.ok{background:var(--good);} .chip.no{background:var(--bad);} .chip.part{background:var(--warn);} .chip.info{background:var(--teal);}
+  .callout{background:var(--surface); border-left:4px solid var(--accent); padding:16px 20px; margin:20px 0; max-width:86ch;}
+  .callout.teal{border-left-color:var(--teal);}
+  .callout.red{border-left-color:var(--bad);}
+  .callout p{margin:6px 0;}
+  .grid2{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; margin:18px 0;}
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:16px 18px;}
+  .card h4{margin-top:0;}
+  .stat{font:800 30px/1.1 Archivo,sans-serif; color:var(--accent); font-variant-numeric:tabular-nums;}
+  .stat-label{font:400 13px/1.45 "IBM Plex Sans",sans-serif; color:var(--ink-soft);}
+  .tablewrap{overflow-x:auto; margin:16px 0; border:1px solid var(--line); border-radius:6px;}
+  table{border-collapse:collapse; width:100%; font-size:14px;}
+  th{font:600 12px/1.4 "IBM Plex Mono",monospace; letter-spacing:.06em; text-transform:uppercase; text-align:left; background:var(--surface2); color:var(--ink); padding:10px 12px; border-bottom:2px solid var(--line); white-space:nowrap;}
+  td{padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  td.num,.num{font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; white-space:nowrap;}
+  code,.mono{font-family:"IBM Plex Mono",monospace; font-size:.92em; background:var(--mono-bg); padding:1px 5px; border-radius:3px;}
+  .qa{margin:14px 0; max-width:86ch;}
+  .qa dt{font-weight:600; margin-top:16px;}
+  .qa dt::before{content:"Q. "; color:var(--accent); font-family:"IBM Plex Mono",monospace;}
+  .qa dd{margin:6px 0 0 0; color:var(--ink); padding-left:26px; border-left:2px solid var(--line); margin-left:2px;}
+  .timeline{list-style:none; padding:0; max-width:86ch;}
+  .timeline li{display:grid; grid-template-columns:110px 1fr; gap:14px; padding:10px 0; border-bottom:1px dashed var(--line); margin:0;}
+  .timeline .t{font:600 13px/1.5 "IBM Plex Mono",monospace; color:var(--accent); white-space:nowrap;}
+  .scene{display:grid; grid-template-columns:70px 1fr; gap:14px; padding:12px 0; border-bottom:1px dashed var(--line); max-width:90ch;}
+  .scene .t{font:600 13px/1.5 "IBM Plex Mono",monospace; color:var(--accent); white-space:nowrap;}
+  .scene .risk{font-size:13.5px; color:var(--ink-soft); margin-top:4px;}
+  .scene .risk b{color:var(--warn);}
+  .foot{margin-top:64px; border-top:1px solid var(--line); padding-top:18px; font-size:13px; color:var(--ink-soft); max-width:86ch;}
+  .toc{background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:16px 22px; margin:26px 0; columns:2; column-gap:36px; font-size:14.5px;}
+  .toc a{display:block; padding:3px 0; text-decoration:none; color:var(--ink); break-inside:avoid;}
+  .toc a:hover{color:var(--accent);}
+  .toc .n{font:600 12px/1 "IBM Plex Mono",monospace; color:var(--accent); margin-right:8px;}
+  @media (max-width:640px){ .toc{columns:1;} .scene{grid-template-columns:56px 1fr;} .timeline li{grid-template-columns:92px 1fr;} }
+  .pre-mermaid{background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:10px; overflow-x:auto;}
+  @media (prefers-reduced-motion: no-preference){ a{transition:color .15s;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div class="eyebrow">Smart India Hackathon 2026 · Strategy &amp; Execution Package · verified 1 Sep 2026</div>
+  <h1>Agni<span class="amber">Drishti</span> Playbook</h1>
+  <p class="sub">Every claim in this document was checked against live endpoints, primary government PDFs, or peer-reviewed sources on 1 September 2026 — including things that did <em>not</em> survive checking. Verdict: commit to <b>SIH26162</b> (NTRO industrial fires) and drop <b>SIH26127</b> (BEL ANPR).</p>
+  <div class="meta">
+    <span>Idea deadline <b>20 Sep 2026</b> (not 30 Sep — that was 2025)</span>
+    <span>Grand finale <b>Dec 2026</b></span>
+    <span>Idea PPT <b>max 6 slides, upload as PDF</b></span>
+    <span>Max <b>2 PS per team</b> · 500-idea freeze per PS</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <a href="#s1"><span class="n">01</span>Step 0 — live PS-list verification</a>
+  <a href="#s2"><span class="n">02</span>What actually wins SIH</a>
+  <a href="#s3"><span class="n">03</span>The verdict on the two finalists</a>
+  <a href="#s4"><span class="n">04</span>Honesty ledger — what the prior analysis overclaimed</a>
+  <a href="#s5"><span class="n">05</span>AgniDrishti — product &amp; problem</a>
+  <a href="#s6"><span class="n">06</span>Technical architecture</a>
+  <a href="#s7"><span class="n">07</span>Data strategy (verified) + demo-day fallbacks</a>
+  <a href="#s8"><span class="n">08</span>Financial model that survives cross-examination</a>
+  <a href="#s9"><span class="n">09</span>90-second demo script</a>
+  <a href="#s10"><span class="n">10</span>KPIs for the deck</a>
+  <a href="#s11"><span class="n">11</span>Judge Q&amp;A — pre-empted</a>
+  <a href="#s12"><span class="n">12</span>36-hour build plan</a>
+  <a href="#s13"><span class="n">13</span>Compliance checklist &amp; key sources</a>
+</nav>
+
+<section id="s1">
+  <div class="sechead"><span class="secnum">01</span><h2>Step 0 — live PS-list verification</h2></div>
+  <p><span class="chip ok">VERIFIED LIVE</span>&nbsp; sih.gov.in was fully accessible on 1 Sep 2026 (~16:40 IST). The PS page serves all rows server-rendered; the full list was scraped and parsed, not taken from mirrors.</p>
+  <div class="grid2">
+    <div class="card"><div class="stat">176</div><div class="stat-label">Software PSs live (231 total incl. 55 hardware, SIH26001–SIH26231). 226 at the 21 Aug launch; 5 added since.</div></div>
+    <div class="card"><div class="stat">0 / 500</div><div class="stat-label">Submitted-idea count on <b>every</b> PS, including both finalists. Counting hasn't practically started (team leaders submit only after SPOC nomination), so competition density carries <b>zero signal today</b>. Re-check weekly.</div></div>
+    <div class="card"><div class="stat">20 Sep</div><div class="stat-label">Uniform idea + nomination deadline, stated twice in the official 2026 guidelines PDF and on all 231 PS rows. Several secondary sites circulate 30 Sep — that is the <b>2025</b> date.</div></div>
+  </div>
+  <ul>
+    <li><b>SIH26162</b> — NTRO, "AI-Based Detection and Classification of Industrial Fires and Persistent Thermal Sources Using NASA FIRMS, OSM &amp; Satellite Data", theme Disaster Management. Present, title/org exactly as captured.</li>
+    <li><b>SIH26127</b> — Bharat Electronics Ltd, "City-Wide AI Engine for Multi-Camera ANPR Trajectory Tracking and Urban Traffic Analytics", theme Smart Automation. Present, exactly as captured.</li>
+    <li>The static list pasted into the brief was a placeholder (never actually included), so a capture-vs-live diff was impossible; the live list above is the source of truth. Official deliverables text for the relevant PSs was extracted from the page's hidden modals and drives §5–§12.</li>
+  </ul>
+</section>
+
+<section id="s2">
+  <div class="sechead"><span class="secnum">02</span><h2>What actually wins SIH</h2></div>
+  <p>Your partial intel was <b>accurate and verified</b>: the SIH 2025 Software finale ran 8–9 Dec 2025; Vardhaman College (Hyderabad) hosted the five J&amp;K Government PSs you listed (SIH25091–094 + "Prashikshan"), with ₹1.5-lakh winners Eklavya (MIT AoE Pune), Gap Bridgers (IIIT Nagpur), Hack Hounds (Dr. Mahalingam College), Team Pioneers (Kalasalingam), Teen Titans (SPIT Mumbai).</p>
+  <p>The structurally decisive facts, from official sources:</p>
+  <ul>
+    <li><b>There is no overall winner — prizes are per problem statement.</b> SIH 2024: 254 PSs, 315 winning teams. You compete only against the ~4–5 other finalist teams on <em>your</em> PS. A "deep-tech vs workflow-app" popularity contest never happens on stage.</li>
+    <li><b>NTRO PSs are winnable and have winners every year.</b> All four NTRO PSs at IIT Jammu (2025) produced winners; 13+ NTRO PSs produced winners in 2024, including SAR-imagery work from IIT Bombay. ISRO took 4 SIH 2023 solutions in-house.</li>
+    <li><b>The real gate is idea screening</b>: 1,42,715 registered teams → 1,360 finalist teams in 2025 (&lt;1%). The 6-slide idea deck is the product until you're shortlisted.</li>
+    <li><b>Official criteria (verbatim, 2026 guidelines)</b>: "novelty of the idea, complexity, clarity and details in the prescribed format, feasibility, practicability, sustainability, scale of impact, user experience and potential for future work progression."</li>
+    <li><b>Winner accounts converge on</b>: a working end-to-end prototype demoed across ~3 jury rounds, visible incorporation of mid-round jury feedback, a rehearsed relatable pitch, and demonstrated understanding of the sponsor's operational world.</li>
+    <li><b>Caution</b>: the PS organization may decline to declare a winner if nothing meets expectations; the ₹1.5 lakh prize is conditional; IP of a winning idea is shared 50/50 with the PS organization.</li>
+  </ul>
+  <p><b>Confidence</b>: high on the structure, criteria, and NTRO/BEL winner history (primary sources + official results page); medium on participation statistics (PIB-derived, direct fetch blocked).</p>
+</section>
+
+<section id="s3">
+  <div class="sechead"><span class="secnum">03</span><h2>The verdict on the two finalists</h2></div>
+  <div class="callout">
+    <p><b>Keep SIH26162.</b> After an independent sweep of all 176 live software PSs, it remains in the top handful of the entire list. Its data claims survived <em>empirical</em> stress-testing (live downloads, measured latencies, live Overpass queries), it is the only strong candidate whose demo runs on real live data on any given day, and the December finale lands in peak fire season — the classifier's exact showcase conditions.</p>
+    <p><b>Drop SIH26127.</b> Every one of its three legs failed verification: (1) all three planned datasets are approval-gated — VeRi-776 is a black box (author-email only, repo dormant since 2021, unanswered access issues since 2023), PKU VehicleID takes "usually a week" best-case, and there is <b>no large public Indian plate dataset</b> (the best one, Indian_LPR, is explicitly withheld for legal reasons); (2) honest in-the-wild Indian ANPR is ~75.6% character-level accuracy, and cross-camera ReID of India's two-wheeler-dominant traffic is an open research problem; (3) the e-challan revenue-share has <b>zero Indian precedent</b> — see §4. BEL judges build real ANPR systems; a canned CityFlow replay will not survive their three jury rounds.</p>
+  </div>
+  <h3>Alternatives that were seriously considered (full-list sweep)</h3>
+  <div class="tablewrap"><table>
+    <tr><th>PS</th><th>What it is</th><th>Why it didn't displace 26162</th></tr>
+    <tr><td class="num">SIH26161 · NTRO</td><td>Dam-break / flash-flood inundation simulation (HADR)</td><td>Best statutory-market story on the list (only 735 of 6,598 specified dams have EAPs; deadline 30 Dec 2026; DRIP-2/3 = ₹10,211 cr) — but the PS text mandates SPH + Delft3D dual-model comparison: a hydrodynamics research project, not a 36-hour software build.</td></tr>
+    <tr><td class="num">SIH26183 · MHA/I4C</td><td>Victim-reported crypto wallet → exchange/VASP attribution</td><td>Best data story on the list, but weaker than 26162 on live-demo spectacle and on verified Indian procurement precedent.</td></tr>
+    <tr><td class="num">SIH26082 · MoES</td><td>Pollution–weather coupled AQI forecasting (Delhi NCR)</td><td>Great December-demo salience, but the incumbent forecaster is the government itself (IITM-Pune DSS) and beating it measurably in hackathon time is unlikely.</td></tr>
+    <tr><td class="num">SIH26143 · NTRO</td><td>SAR oil-spill detection + AIS culprit attribution</td><td>Real enforcement hook (MARPOL cost recovery), but inherently a replay demo — spills can't be scheduled for judging day — and free AIS is coastal-only with no Indian historical archive.</td></tr>
+    <tr><td class="num">SIH26158 · NTRO</td><td>Single-pass drone video → 3D model (Gaussian splatting)</td><td>Demo-WOW ceiling of the list, but fails the revenue criterion hardest (RealityCapture is free; incumbents entrenched).</td></tr>
+  </table></div>
+</section>
+
+<section id="s4">
+  <div class="sechead"><span class="secnum">04</span><h2>Honesty ledger — where the prior analysis overclaimed</h2></div>
+  <p>Requested explicitly, delivered bluntly. Each row is what would have been discovered on stage.</p>
+  <div class="tablewrap"><table>
+    <tr><th>Prior claim</th><th>Verdict</th><th>What's actually true</th></tr>
+    <tr><td>"FIRMS data is 100% free, live, real-time"</td><td><span class="chip part">PARTLY</span></td><td>Free: yes — verified by actually downloading the keyless South Asia 24h CSVs and the 45 MB 2023 India archive. "Real-time": no — measured NRT latency over India on 1 Sep was 1.2–2.9 h (MODIS 1.2 h, NOAA-21 2.2 h, NOAA-20 2.9 h); public CSVs refresh hourly; sub-minute URT is US/Canada only. Suomi-NPP was 13 h stale during the test — build on NOAA-20/21, never SNPP. Say "near-real-time (≤3 h)".</td></tr>
+    <tr><td>"OSM land-use tagging is dense/accurate enough in Indian industrial zones"</td><td><span class="chip part">PARTLY</span></td><td>Footprints exist (live Overpass counts: Ankleshwar 73 <code>man_made=works</code>, Bhiwadi 188, Delhi-NCR belt 105 kilns) but attributes are absent — <b>0 of 261 sampled factory footprints carried even a name tag</b>. OSM can say "a factory is here", never "which factory / what industry". Also: Overpass rate-limited us within ~10 minutes of light use and both public mirrors were down — never call Overpass live on stage; pre-download the Geofabrik India extract.</td></tr>
+    <tr><td>"Sentinel Hub free tier for imagery"</td><td><span class="chip no">WRONG PLATFORM</span></td><td>Commercial Sentinel Hub (now Planet) is a 30-day trial. Use the free <b>Copernicus Data Space Ecosystem</b>: 10,000 processing units + 10,000 API requests/month, Sentinel-2 L2A Process API — hundreds of site chips, plenty for demo day. Chips are "most recent clear view" (5-day revisit + clouds), never live fire imagery.</td></tr>
+    <tr><td>"Plug into SPCB environmental-compensation fine pipelines" (revenue share on fines)</td><td><span class="chip no">REFUTED</span></td><td>Legally impossible as pitched. CPCB's 15.07.2019 methodology (read directly, para 1.4.1) requires EC money in a separate audited bank account, spent on CPCB-finalized environment-protection schemes. No mechanism exists to revenue-share fines with a private detector, and no SPCB has ever paid per-detection. The fine pipeline is also tiny (~₹1.47 cr/season across Punjab+Haryana, ~11% recovery). <b>But the same paragraph is the honest fix</b> — see §8.</td></tr>
+    <tr><td>"VeRi-776 / VehicleID / UFPR-ALPR are public datasets" + "revenue-share on e-challans"</td><td><span class="chip no">REFUTED</span></td><td>All three are approval-gated academic licenses (no redistribution — you can't even ship them in a demo VM). E-challans run on NIC's government stack (Vahan/Sarathi/Virtual Courts, 35 states); every named ITMS contract (Bengaluru/Matrix+Videonetics, Hyderabad/IBI+L&amp;T+Vehant, Kerala/Keltron BOOT) pays fixed capex/O&amp;M or fixed installments — ₹11.61 cr/quarter in Kerala, <em>not</em> a fine share — and only ~40% of national challan value is ever collected. India scrapped per-vehicle towing pay in Bengaluru for perverse incentives; several US states ban per-ticket camera revenue share outright.</td></tr>
+    <tr><td>Unknown to prior analysis: novelty risk on 26162</td><td><span class="chip part">NEW FLAG</span></td><td>NASA FIRMS already ships a <b>Static Thermal Anomalies mask</b> (since Mar 2025: 2023 VIIRS detections, 400 m grid, ≥5/yr, filtered against facility databases) plus the long-standing <code>type</code> attribute. Do not claim to invent static-source detection. The honest whitespace — which is exactly what the PS asks for — is <em>source-type classification</em> (kiln vs flare vs steel vs transient accident), per-source temporal signatures, an India-tuned living registry, and alerting. §11 has the prepared answer.</td></tr>
+  </table></div>
+</section>
+
+<section id="s5">
+  <div class="sechead"><span class="secnum">05</span><h2>AgniDrishti — product &amp; problem</h2></div>
+  <p><b>AgniDrishti</b> (अग्निदृष्टि — "fire vision") · <i>National Thermal Source Intelligence.</i></p>
+  <div class="callout teal"><p><b>One-line pitch:</b> India's satellites see every fire in the country four times a day — AgniDrishti is the first system that tells you <em>what</em> is burning: a brick kiln, a refinery flare, a steel plant, a crop fire — or an industrial accident that nobody has reported yet, flagged within 3 hours.</p></div>
+  <h3>The problem, in plain language</h3>
+  <p>Three groups suffer today:</p>
+  <ul>
+    <li><b>Pollution regulators (SPCBs, CPCB, CAQM)</b> learn about industrial fires, landfill fires, and illegal night-time burning from complaints and newspapers — hours to days late, with no systematic evidence trail. Government already runs satellite fire surveillance for <em>forests</em> (FSI FAST: 478,961 alert subscriptions) and for <em>crop residue</em> (ISRO-protocol/CREAMS pipeline that feeds actual EC challans). For industry — the sector with refineries, LNG terminals, chemical plants — there is nothing.</li>
+    <li><b>Disaster responders (NDMA/SDMAs, district administration)</b> get no automatic alarm when an unusual thermal event ignites inside an industrial cluster at 2 a.m.</li>
+    <li><b>NTRO itself</b> (the PS sponsor, a technical intelligence agency) — the PS text says it plainly: "accidental industrial fires, gas leaks, explosions, and abnormal thermal events pose significant risks to <em>critical infrastructure, public safety, and the environment</em>", and "current satellite-based fire monitoring systems such as NASA FIRMS ... do not distinguish between industrial fires, gas flares, agricultural burning, mining activity, and wildfires." That sentence <em>is</em> the product spec.</li>
+  </ul>
+  <p><b>Why current solutions fail:</b> FIRMS gives raw dots. Its 2025 static mask is a provisional binary layer (source vs not), typed by nothing, tuned to nothing Indian, with no alerting. Ground-based OCEMS covers only ~17 categories of registered industries with stack sensors — not the ~62,000 brick kilns of the Indo-Gangetic plain, not coalfield fires, not what actually ignites at night. Commercial satellite industrial monitoring exists (Kayrros — acquired by Energy Aspects, May 2026) at prices and framings no Indian regulator buys.</p>
+  <h3>Numbers that anchor the deck (computed from the real archive, this week)</h3>
+  <div class="grid2">
+    <div class="card"><div class="stat num">5,79,733</div><div class="stat-label">VIIRS detections over India in 2023 (from the free 45 MB archive, downloaded and parsed on a laptop in minutes)</div></div>
+    <div class="card"><div class="stat num">73,364</div><div class="stat-label">of them are "static land source" detections (type 2) — industrial-class heat FIRMS detects but cannot explain</div></div>
+    <div class="card"><div class="stat num">~450–700</div><div class="stat-label">persistent thermal sources in India (our clustering: 453 cells ≥30 det &amp; ≥8 months; peer-reviewed global dataset: ~711 Indian industrial heat sources)</div></div>
+    <div class="card"><div class="stat num">10 vs 3</div><div class="stat-label">median months-active per year, industrial vs vegetation clusters — the temporal signature that powers classification. A naive rule captures 94% of static sources but with 31% false positives; that gap is why this is an ML problem, not a threshold</div></div>
+  </div>
+  <p>Sanity check that sells: the pipeline's top clusters, computed blind from coordinates alone, land on <b>Jharia coalfield</b> (2,504 det/yr), <b>Hazira</b> (2,391), <b>Bokaro Steel</b> (1,686), <b>Tata Steel Jamshedpur</b>, <b>Bhilai</b>, <b>Jamnagar refinery</b> — verifiable against public facility registries in front of a judge.</p>
+</section>
+
+<section id="s6">
+  <div class="sechead"><span class="secnum">06</span><h2>Technical architecture</h2></div>
+  <pre class="mermaid">
+flowchart LR
+  subgraph Ingest["Ingest (hourly)"]
+    A1["FIRMS area API\nVIIRS NOAA-20/21 + MODIS\nMAP_KEY, 5000 tx/10 min"]
+    A2["Keyless fallback:\nSouth Asia 24h CSVs"]
+    A3["Archive 2012-2025\nannual India CSVs (with 'type')"]
+  end
+  subgraph Registry["Source Registry (offline build)"]
+    B1["ST-DBSCAN clustering\n(~750 m eps, haversine)"]
+    B2["Per-source features:\ndet/yr, months-active,\nnight-frac, FRP stats,\nseasonality-12, footprint"]
+    B3["Label join:\nEOG flares (158 India) · GEM\nClimate TRACE · GIHS (Zenodo)\nSentinelKilnDB · WorldCover · GHSL"]
+  end
+  subgraph ML["Classification & Alerting"]
+    C1["LightGBM multiclass:\nkiln / flare-refinery / steel /\npower-cement / coalfield /\ncrop burn / forest / offshore"]
+    C2["Transient-event detector:\nnew cluster in industrial\ncontext, no history -> ALERT\nseverity = FRP + persistence\n+ facility proximity"]
+  end
+  subgraph Serve["Serve"]
+    D1["FastAPI + PostGIS"]
+    D2["MapLibre GL dashboard\n+ GeoJSON/KML/SHP export"]
+    D3["Sentinel-2 SWIR chips\nvia free Copernicus CDSE\n('most recent clear view')"]
+  end
+  A1 --> B1
+  A2 -.-> B1
+  A3 --> B1
+  B1 --> B2 --> C1
+  B3 --> C1
+  A1 --> C2
+  C1 --> D1
+  C2 --> D1
+  D1 --> D2
+  D1 --> D3
+  </pre>
+  <ul>
+    <li><b>Ingestion.</b> Poll the FIRMS area API hourly for the India bbox, sources <code>VIIRS_NOAA20_NRT</code>, <code>VIIRS_NOAA21_NRT</code>, <code>MODIS_NRT</code> (never SNPP alone — it went 13 h stale in our live test). MAP_KEY is instant email self-serve; the limit (5,000 transactions/10 min) is generous but shared — cache responses, keep a spare key. Fallback needs no key at all.</li>
+    <li><b>Source registry.</b> One-off batch over 14 years of archive detections: ST-DBSCAN (haversine, ~750 m eps to respect the 375 m pixel), indexed on Uber H3 res-8 cells in PostGIS. Each cluster becomes a living <em>source object</em> with the feature vector above. This registry is the moat FIRMS's static 2023 mask doesn't have: it updates, it types, it remembers.</li>
+    <li><b>Labels (all verified downloadable, §7).</b> Seed classes from: EOG global flare catalog (158 Indian flare sites with temperature and detection frequency — downloaded, zero registration); Global Energy Monitor steel/coal/cement trackers (CC BY, form-gated); Climate TRACE facility inventory; the peer-reviewed Global Industrial Heat Source dataset (Zenodo, CC BY 4.0, 25,544 sources — simultaneously our method precedent and our label source); SentinelKilnDB's 62,671 hand-validated kilns (CC BY-NC — prototype only, flag on the license slide); archive <code>type</code> column (post-May-2025 regeneration only — earlier files carry a known mislabeling bug); ESA WorldCover cropland and GHSL built-up (with its non-residential split) as context rasters; OSM industrial/works/kiln footprints from an offline Geofabrik extract.</li>
+    <li><b>Models.</b> A LightGBM multiclass over source-level features (interpretable — feature importances go straight on a slide), plus a per-detection contextual classifier for detections that match no known source. The alert path: new cluster inside industrial/built-up context with no historical signature → "abnormal thermal event" with severity scoring. Method precedent to cite: Ma et al., <i>Scientific Data</i> 2024 — VIIRS spatio-temporal clustering + adaptive K-means, 90.95–93.46% user accuracy globally. Our target ≥90% is literature-grounded, not hackathon bravado.</li>
+    <li><b>Serving.</b> FastAPI + PostGIS + MapLibre GL vector tiles; export to GeoJSON/KML/SHP (the PS's deliverable ii verbatim). Sentinel-2 true-color/SWIR chips per source via the free CDSE Process API, honestly labeled with acquisition date.</li>
+  </ul>
+</section>
+
+<section id="s7">
+  <div class="sechead"><span class="secnum">07</span><h2>Data strategy — verified access + demo-day fallbacks</h2></div>
+  <div class="tablewrap"><table>
+    <tr><th>Source</th><th>What it gives</th><th>Access (verified how)</th><th>Demo-day fallback</th></tr>
+    <tr><td>FIRMS NRT area API</td><td>Live detections, India, ≤3 h latency (measured 1.2–2.9 h)</td><td>Free MAP_KEY, instant email signup; 5,000 tx/10 min <span class="chip ok">TESTED</span></td><td>Keyless South Asia 24h/48h/7d CSVs (downloaded live in this research: 701 India detections in the NOAA-20 file on a monsoon-minimum day; expect 10–100× in December)</td></tr>
+    <tr><td>FIRMS archive</td><td>Training data: MODIS 2000→, VIIRS 2012→, per-country annual CSVs incl. <code>type</code></td><td>Anonymous HTTP download, no login <span class="chip ok">TESTED</span> (45 MB India-2023 pulled &amp; parsed on our laptop)</td><td>Ship pre-parsed registry with the app; archive is static</td></tr>
+    <tr><td>EOG flare catalog 2024</td><td>158 Indian flare sites: lat/lon, avg temp (K), detection frequency</td><td>Direct XLSX, no registration <span class="chip ok">TESTED</span></td><td>Bundled (attribution required)</td></tr>
+    <tr><td>GEM trackers (steel/coal/cement)</td><td>Plant-level coordinates, Indian facilities</td><td>CC BY 4.0, short name/email form <span class="chip info">CONFIRMED</span></td><td>Bundled after one-time download</td></tr>
+    <tr><td>Climate TRACE</td><td>Facility inventory + independent emissions estimates, India spotlight</td><td>Free CSV/bulk/API <span class="chip info">CONFIRMED</span></td><td>Bundled regional CSV</td></tr>
+    <tr><td>GIHS dataset (Zenodo 8308133)</td><td>25,544 industrial heat sources 2012–21 (~711 India), shapefiles, annual operating status</td><td>CC BY 4.0, direct download <span class="chip info">CONFIRMED</span></td><td>Bundled; doubles as validation ground truth</td></tr>
+    <tr><td>SentinelKilnDB (IIT-GN, NeurIPS'25)</td><td>62,671 validated South-Asian kilns, Sentinel-2 tiles, OBB labels</td><td>HuggingFace, CC BY-<b>NC</b> 4.0 <span class="chip part">LICENSE FLAG</span></td><td>Prototype-only use; state the license on the slide; ICIMOD kiln points as CC-clean backup</td></tr>
+    <tr><td>OSM (Geofabrik India extract)</td><td>Industrial land-use, factory/kiln footprints (context only — 0% carry names)</td><td>Free PBF download <span class="chip ok">TESTED via Overpass</span></td><td><b>Never query Overpass live on stage</b> — it rate-limited us in minutes; everything pre-extracted offline</td></tr>
+    <tr><td>Copernicus CDSE</td><td>Sentinel-2 L2A chips (true-color/SWIR) per source</td><td>Free account: 10,000 PU + 10,000 req/month <span class="chip info">CONFIRMED</span></td><td>Pre-fetched chips for the ~30 demo sources; NASA GIBS/Worldview WMTS tiles (keyless, probe-tested) as second imagery layer</td></tr>
+    <tr><td>ESA WorldCover / GHSL</td><td>10 m land cover; built-up incl. non-residential split</td><td>CC BY 4.0, AWS S3 no-sign-request / JRC tiles <span class="chip info">CONFIRMED</span></td><td>Pre-clipped India rasters bundled</td></tr>
+  </table></div>
+  <div class="callout"><p><b>The catastrophic-failure plan:</b> the entire demo runs from a local snapshot taken the morning of judging (one keyless CSV fetch). If the venue network dies mid-demo, nothing changes except the "last updated" timestamp. This was validated end-to-end on a Windows laptop during this research — download to parsed registry in under five minutes.</p></div>
+  <p><b>Deliberately NOT used:</b> VIIRS Nightfire live feed (license-gated since Jan 2025 — we use EOG's published flare <em>catalogs</em> as labels instead, and say so if asked); live Overpass; commercial Sentinel Hub trial.</p>
+</section>
+
+<section id="s8">
+  <div class="sechead"><span class="secnum">08</span><h2>The financial model that survives cross-examination</h2></div>
+  <p>The original fine-share pitch is dead (§4) — here is what stands in its place. Every mechanism below has a named cheque-writer, an existing budget line, and a verified citation.</p>
+  <h3>Primary: state-level surveillance license to pollution regulators, funded by the EC corpus</h3>
+  <ul>
+    <li><b>Who signs:</b> SPCB Member Secretary (or CAQM for the NCR), via a standard monitoring-services tender.</li>
+    <li><b>From which budget:</b> the Environmental Compensation fund each board already holds in a separate account. CPCB's 15.07.2019 methodology (adopted in NGT proceedings, para 1.4.1 — read directly) lists eligible uses including <em>"installation of ... continuous ambient air quality monitoring stations for strengthening of existing monitoring network"</em> and <em>"investigations of environmental damages"</em>, with an explicit catch-all for other schemes. AgniDrishti is monitoring-network strengthening and damage investigation, procured the way boards already procure CAAQMS supply &amp; O&amp;M (e.g., MPPCB's tender). RTI reporting shows Punjab's EC money largely <em>lying unspent</em> — the budget exists and is under-utilized.</li>
+    <li><b>Why they'd approve it in a government timeframe:</b> the workflow is already policy twice over. Satellite detection → field verification → EC challan is exactly how stubble burning is enforced today (ISRO's 2021 standard protocol, operationalized by ICAR-IARI CREAMS; fines doubled to ₹5k/10k/30k per incident, Nov 2024, after Supreme Court pressure). FSI's FAST has pushed satellite fire alerts to forest staff since 2019 — 4.78 lakh subscriptions. AgniDrishti is the missing third pillar: forests ✔ farms ✔ <b>industry ✘</b>. No new legal instrument needed — just a tender.</li>
+    <li><b>Illustrative pricing:</b> ₹25–40 lakh per state per year. Anchor: one physical CAAQMS station costs ₹1–1.5 crore capex plus O&amp;M and watches one point; AgniDrishti watches every 375 m pixel of the state, four times a day, for a quarter of one station.</li>
+  </ul>
+  <h3>Secondary: polluter-pays compliance (the model that already moves real money)</h3>
+  <p>India's biggest environmental-monitoring market is <b>industry-pays by mandate</b>: 17 categories of high-polluting industries must buy and run OCEMS at their own cost, streaming to CPCB/SPCB servers; BMC's circular MGC/F/6526 (May 2025) empanels 13 private AQ vendors — Respirer first on the list — whom ~1,200 construction sites must pay, with BMC consuming the data for enforcement. AgniDrishti's version: industrial estates (GIDCs), red-category clusters, and kiln associations subscribe to their own thermal-compliance dashboard (self-audit + early fire warning), at ₹1–3 lakh/estate/year. Insurance risk analytics (industrial fire underwriting) is a plausible third leg — label it <b>unvalidated in India</b> on the slide; Kayrros's commercial industrial-monitoring business (steel-plant thermal monitoring on Planet data, acquired May 2026) is the honest global proof the category has buyers.</p>
+  <h3>Tertiary: the sponsor's own use-case</h3>
+  <p>NTRO is a technical intelligence agency; the PS's own words are "critical infrastructure, public safety". Persistent-thermal-source intelligence (what's operating, what changed, what ignited abnormally) is a capability NTRO wants in-house — the realistic near-term payoff is the ₹1.5 lakh prize, NTRO internships (precedented), and a development engagement, with IP already shared 50/50 under SIH rules.</p>
+  <div class="callout red">
+    <p><b>The prepared answer to "has anyone actually paid for this before?"</b> — deliver it before they ask:</p>
+    <p>"Honestly: no Indian agency yet buys satellite fire intelligence for industry — that's precisely the gap. What exists, verified: the government already runs this exact pipeline twice on free NASA data — CREAMS for crop fires, where satellite detections trigger legally-notified EC challans, and FSI's FAST for forests with 4.8 lakh subscribers. The EC fund is legally usable for monitoring-network strengthening (CPCB 2019, para 1.4.1) and boards already tender monitoring services. Mumbai's BMC has empanelled private air-quality analytics vendors in an enforcement loop since 2025. And commercially, Kayrros sells satellite industrial thermal monitoring to global markets. Every piece of our model is precedented; the assembly for industrial fire in India is new — which is why NTRO wrote this problem statement."</p>
+  </div>
+</section>
+
+<section id="s9">
+  <div class="sechead"><span class="secnum">09</span><h2>The 90-second demo</h2></div>
+  <div class="scene"><span class="t">0–10s</span><div><b>Cold open on the live map.</b> All of India, this morning's detections as amber points. "Every dot is a fire NASA saw in the last 24 hours. FIRMS shows you these dots. It cannot tell you what a single one of them is."<div class="risk"><b>Risk:</b> venue wifi → map serves from the local morning snapshot; timestamp shown honestly.</div></div></div>
+  <div class="scene"><span class="t">10–30s</span><div><b>One click: classification on.</b> The dots recolor — green crop burns, grey forest fires, and a constellation of persistent industrial sources. Zoom to Jharia: "This cluster has burned 2,500 times in our 14-year archive — these are Jharia's coal-seam fires, and our model identified them from temporal signature alone." Flip to Bokaro/Jamshedpur: steel signatures, 90%+ night detections.<div class="risk"><b>Risk:</b> judge asks "how do you know?" → click the source card: 14-year detection timeline, seasonality fingerprint, matched facility from public registries.</div></div></div>
+  <div class="scene"><span class="t">30–50s</span><div><b>The alert.</b> Open the anomaly panel: an abnormal thermal event from the past week — a detection cluster inside an industrial estate with zero historical signature. Show the auto-generated alert: severity, nearest facility, Sentinel-2 "most recent clear view" chip, exportable KML report. "This is the alarm no SPCB has today. It fired 2.4 hours after the satellite pass."<div class="risk"><b>Risk:</b> no fresh anomaly that week → replay a real archived event (e.g., a documented landfill/industrial fire), clearly labeled as replay.</div></div></div>
+  <div class="scene"><span class="t">50–70s</span><div><b>December's showcase.</b> Pan to Punjab: the map is carpeted in crop-fire detections (peak stubble season during the finale). "Same satellite, same dots — our classifier separates the season's burning from the industry that burns all year. This separation is what the ISRO-protocol stubble pipeline needs on the industrial side."<div class="risk"><b>Risk:</b> none — December guarantees this data. This scene exists because the finale date makes it free.</div></div></div>
+  <div class="scene"><span class="t">70–90s</span><div><b>Close on the numbers.</b> KPI card: ~500 persistent sources registered · ≥90% hold-out precision (literature-benchmarked) · ≤3 h alert latency (measured) · ₹0 data cost. "Forests have FAST. Farms have CREAMS. AgniDrishti gives industry its missing satellite."<div class="risk"><b>Risk:</b> time overrun → this card is the fallback ending; it stands alone.</div></div></div>
+</section>
+
+<section id="s10">
+  <div class="sechead"><span class="secnum">10</span><h2>KPIs for the deck</h2></div>
+  <ul>
+    <li><b>Headline metric:</b> classification precision ≥90% on held-out labeled sources (validated against EOG flares, GEM plants, GIHS, kiln inventories). Benchmark honesty: the peer-reviewed global equivalent reports 90.95–93.46% user accuracy — we cite it as the bar, not as our claim.</li>
+    <li><b>Latency:</b> detection-to-classified-alert ≤3 h (empirically measured 1.2–2.9 h from live satellite passes over India), vs. complaint-driven response measured in days.</li>
+    <li><b>Coverage:</b> every 375 m pixel of India, ~4× daily (2 VIIRS + MODIS passes), ₹0 in data cost, no hardware.</li>
+    <li><b>Registry scale:</b> ~450–700 persistent thermal sources nationally; 73,364 static-source detections in 2023 alone that currently go unexplained.</li>
+    <li><b>Impact framing:</b> one prevented Baghjan-class industrial fire escalation, or one state's kiln-season compliance sweep, pays for a decade of the product.</li>
+  </ul>
+</section>
+
+<section id="s11">
+  <div class="sechead"><span class="secnum">11</span><h2>Judge Q&amp;A — pre-empted</h2></div>
+  <dl class="qa">
+    <dt>Doesn't NASA FIRMS already flag static sources?</dt>
+    <dd>Yes — and we build on it, not around it. FIRMS's static mask (Mar 2025) is a provisional binary layer from 2023 data: source / not-source, no typing, no updates, no alerting, no India tuning. The PS itself says FIRMS "does not distinguish between industrial fires, gas flares, agricultural burning, mining activity, and wildfires" — that distinction is exactly what we add: per-source type, living registry, temporal fingerprints, and the abnormal-event alarm.</dd>
+    <dt>A VIIRS pixel is 375 m. Can you really name the factory?</dt>
+    <dd>We claim source-level, not plot-level, attribution — and say so. In a dense estate the alert names the estate and the nearest registered facilities with confidence scores; the Sentinel-2 20 m SWIR chip narrows it further. For enforcement, the model mirrors stubble burning: satellite detection triggers mandatory field verification — detection is not adjudication, by design.</dd>
+    <dt>The government runs CREAMS and FAST for free. Why would it pay you?</dt>
+    <dd>Exactly — those two systems are our strongest evidence. Government pays to <em>operate</em> them (IARI, FSI, NRSC are funded to do it) and the workflow is legally notified. Nobody operates the industrial pillar. We're pitching to become it — via tender, like every CAAQMS station a board buys, fundable from the under-spent EC corpus (CPCB 2019, para 1.4.1).</dd>
+    <dt>Is this fire burning right now?</dt>
+    <dd>"It was, at 13:42, and the alert fired at 16:05 — 2.4 hours later. Ultra-real-time exists only over the US; over India, ≤3 hours is the physics of polar orbits, and it's still days faster than a complaint." Never say "real-time" unqualified; judges who know FIRMS will test it.</dd>
+    <dt>What about clouds and monsoon?</dt>
+    <dd>Active-fire detection is thermal infrared — it works at night and through haze, though heavy cloud can mask detections and a short-lived fire between overpasses is missed. We state coverage honestly: ~4 looks/day, which is why the product is surveillance and alerting, not a fire brigade dispatcher. December (finale) is peak season with clear skies.</dd>
+    <dt>Where's your classification ground truth?</dt>
+    <dd>Five independent, downloadable label sources (§7) plus the archive's own static-source attribute — with the known pre-2025 labeling bug acknowledged and post-fix files used. Validation is against named facilities anyone can look up: Jharia, Bokaro, Bhilai, Hazira, Jamnagar.</dd>
+    <dt>What breaks on stage?</dt>
+    <dd>Nothing that needs the network. The single fragile dependency discovered in testing — the public Overpass API — was removed from the runtime entirely (offline Geofabrik extract). The live feed degrades gracefully to a morning snapshot.</dd>
+    <dt>Why should NTRO care about pollution boards?</dt>
+    <dd>The PS names critical infrastructure and public safety first. The same registry that helps an SPCB catch illegal kiln firing tells NTRO when a refinery, LNG terminal, or any strategic facility's thermal signature changes abnormally. One engine, two consumers; the deck leads with the sponsor's framing.</dd>
+  </dl>
+</section>
+
+<section id="s12">
+  <div class="sechead"><span class="secnum">12</span><h2>36-hour build plan</h2></div>
+  <p><b>Before the finale (allowed and expected):</b> registry built from the archive, labels joined, model trained, dashboard skeleton working. The 36 hours are for integration, polish, and jury-round responsiveness — not research.</p>
+  <ul class="timeline">
+    <li><span class="t">H 0–4</span><span>Deploy the pre-built stack on venue hardware; morning data snapshot; smoke-test the full demo path twice. Assign one member as "jury scribe" (winner accounts: mid-round feedback incorporation is scored, informally).</span></li>
+    <li><span class="t">H 4–12</span><span>Live NRT loop hardened (hourly poll, spare MAP_KEY, cache); alert engine tuned on the freshest week of data; Sentinel-2 chips pre-fetched for the 30 demo sources.</span></li>
+    <li><span class="t">H 12–20</span><span>The classification showcase: source cards with timelines + seasonality fingerprints; the December stubble-vs-industry split view; export to KML/SHP (deliverable ii, verbatim).</span></li>
+    <li><span class="t">H 20–28</span><span>Confusion matrix + hold-out metrics computed and put IN the UI (judges trust shown numbers over claimed ones); anomaly replay scene prepared; demo script rehearsed against the clock.</span></li>
+    <li><span class="t">H 28–36</span><span>Freeze features. Polish map styling, empty states, loading states. Two full dress rehearsals incl. the no-network path. Sleep in shifts.</span></li>
+  </ul>
+  <p><b>Mock if time runs out:</b> the NL query box (canned queries are fine — it's sugar, not substance); PDF report generation (export KML, screenshot the rest).</p>
+  <p><b>Do NOT attempt:</b> training on raw Sentinel-2 imagery (CV on tiles is a different project); all-India Sentinel processing; live Overpass; per-factory attribution claims; a mobile app.</p>
+</section>
+
+<section id="s13">
+  <div class="sechead"><span class="secnum">13</span><h2>Compliance checklist &amp; key sources</h2></div>
+  <h3>Idea-stage compliance (from the official 2026 guidelines + template, both parsed)</h3>
+  <ul>
+    <li>Deck: <b>max 6 slides including title</b>, in the mandated template sections (Title/PS-ID · Proposed Solution · Technical Approach · Feasibility &amp; Viability · Impact &amp; Benefits · Research &amp; References), points and diagrams over paragraphs, <b>uploaded as PDF only</b>.</li>
+    <li>Team: 6 members incl. leader, ≥1 female, all same college, unique team name without the institute's name; team must win the internal hackathon first; SPOC nomination gates portal access — <b>don't let the SPOC sit on it until 19 Sept</b>.</li>
+    <li>The 26162 deck submitted well before <b>20 Sep 2026</b>; monitor the PS's public idea count — a PS freezes at 500.</li>
+    <li>Wording discipline for the 26162 deck: "near-real-time (≤3 h, measured)" not "real-time"; "source-level attribution" not "factory-level"; "ISRO-protocol pipeline operationalized by ICAR-IARI CREAMS" not "CREAMS protocol"; cite <code>firms.modaps.eosdis.nasa.gov</code> (the PS's own dataset link has a typo).</li>
+  </ul>
+  <h3>Load-bearing sources (all opened during verification)</h3>
+  <ul style="font-size:14px;">
+    <li>SIH 2026: <a href="https://sih.gov.in/sih2026PS">sih.gov.in/sih2026PS</a> · <a href="https://sih.gov.in/letters/2026/SIH%202026%20Guidelines.pdf">2026 Guidelines PDF</a> · <a href="https://sih.gov.in/letters/2026/SIH2026-IDEA-Presentation-Format.pptx">Idea PPT template</a> · <a href="https://www.sih.gov.in/sih2024/sih2024-grand-finale-result">SIH 2024 official results</a></li>
+    <li>FIRMS: <a href="https://firms.modaps.eosdis.nasa.gov/api/area/">area API + rate limit</a> · <a href="https://www.earthdata.nasa.gov/data/tools/firms/faq">FAQ (latency, resolution)</a> · <a href="https://www.earthdata.nasa.gov/news/blog/firms-releases-new-features-identify-active-fires-type">Static Thermal Anomalies release note</a></li>
+    <li>Revenue: <a href="https://cpcb.gov.in/uploads/report-15.07.2019.pdf">CPCB EC methodology 15.07.2019 (para 1.4.1)</a> · <a href="https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2071574">stubble EC doubling, Nov 2024 (PIB)</a> · <a href="https://fsiforestfire.gov.in/Home/Subscribers">FSI FAST subscriber counts</a> · <a href="https://creams.iari.res.in/">CREAMS bulletins</a></li>
+    <li>Labels &amp; methods: <a href="https://eogdata.mines.edu/products/vnf/global_gas_flare.html">EOG flare catalogs</a> · <a href="https://globalenergymonitor.org/">Global Energy Monitor</a> · <a href="https://climatetrace.org/data">Climate TRACE</a> · <a href="https://doi.org/10.5281/zenodo.8308133">GIHS dataset (Zenodo)</a> · <a href="https://www.nature.com/articles/s41597-024-03461-3">Ma et al., Scientific Data 2024</a> · <a href="https://huggingface.co/datasets/SustainabilityLabIITGN/SentinelKilnDB">SentinelKilnDB</a> · <a href="https://documentation.dataspace.copernicus.eu/Quotas.html">CDSE free quotas</a></li>
+    <li>Why 26127 died: <a href="https://github.com/JDAI-CV/VeRidataset">VeRi-776 access</a> · <a href="https://www.pkuml.org/resources/pku-vehicleid.html">PKU VehicleID terms</a> · <a href="https://github.com/sanchit2843/Indian_LPR">Indian_LPR (withheld)</a> · <a href="https://arxiv.org/abs/2201.00267">cross-dataset LPR generalization</a> · <a href="https://www.onmanorama.com/news/kerala/2026/04/21/road-safety-authority-keltron-payments-frozen-ai-camera-defects.html">Kerala AI-camera payment structure</a> · <a href="https://factly.in/data-only-40-about-rs-17000-crores-of-the-echallan-penalty-amount-collected-between-2015-2024/">e-challan collection rates</a></li>
+  </ul>
+</section>
+
+<footer class="foot">
+  <p>Prepared 1 September 2026 from two multi-agent research passes (11 agents, ~350 tool calls) over live endpoints and primary sources, plus local analysis of the actual FIRMS 2023 India archive. Claims marked TESTED were exercised against live services during research; CONFIRMED means primary-source verified. Re-check submission counts on sih.gov.in weekly — every PS read 0/500 on the verification date, so crowding risk is currently unmeasurable, not absent.</p>
+</footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script>
+  (function(){
+    var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    if (window.mermaid) {
+      mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", flowchart: { curve: "basis" } });
+    }
+  })();
+</script>
+</body>
+</html>

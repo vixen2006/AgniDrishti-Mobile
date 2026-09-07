@@ -1,0 +1,21 @@
+{
+ "built_at": "2026-09-02T12:37:14",
+ "total_detections": 1495600,
+ "n_sources": 3074,
+ "registry_cells": 74384,
+ "min_cell_detections": 15,
+ "cell_deg": 0.01,
+ "input_files": [
+  "viirs-snpp_2015_India.csv",
+  "viirs-snpp_2016_India.csv",
+  "viirs-snpp_2017_India.csv",
+  "viirs-snpp_2018_India.csv",
+  "viirs-snpp_2019_India.csv",
+  "viirs-snpp_2020_India.csv",
+  "viirs-snpp_2021_India.csv",
+  "viirs-snpp_2022_India.csv",
+  "viirs-snpp_2023_India.csv",
+  "viirs-snpp_2024_India.csv"
+ ],
+ "elapsed_s": 11.9
+}

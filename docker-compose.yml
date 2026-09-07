@@ -1,0 +1,28 @@
+# docker compose up --build
+# Dashboard: http://127.0.0.1:8000   API: /api/stats
+services:
+  agnidrishti:
+    build: .
+    image: agnidrishti:latest
+    container_name: agnidrishti
+    ports:
+      - "8000:8000"
+    volumes:
+      # registry / model / live snapshot / alerts.db live on the host
+      - ./data:/app/data
+    env_file:
+      - path: .env          # FIRMS_MAP_KEY, CDSE_*, AGNI_WRITE_TOKEN (all optional)
+        required: false
+    environment:
+      - PYTHONUNBUFFERED=1
+    # The image runs as uid 10001. On Linux hosts give ./data write access to that
+    # uid (chown -R 10001 data) or run as your own user instead:
+    # user: "${UID:-1000}:${GID:-1000}"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/stats', timeout=4).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 40s
+      retries: 3
