@@ -21,6 +21,45 @@ All raw data lands in `data/raw/` (gitignored), processed artifacts in
 all (keyless FIRMS regional CSVs), so the demo degrades gracefully offline to
 the last snapshot.
 
+## Flutter mobile field client
+
+The Android client lives in [`agnidrishti_app/`](agnidrishti_app/) and gives field
+analysts a secure-token login, severity/state-filtered alert feed, OpenStreetMap
+alert map, alert detail view, and review/escalate triage actions. It uses the
+existing API contract: `GET /api/alerts2?tier=all&status=all`, `GET
+/api/alerts2/{key}`, `POST /api/alerts2/{key}/status` with `{status,note,by}`,
+and the lightweight `GET /api/alerts2.geojson` map projection. When a token is
+provided, the app sends it as `X-Agni-Token` on every request; status writes
+require the matching `AGNI_WRITE_TOKEN` only when that backend setting is
+configured.
+
+From the repository root, start the backend and then run the app:
+
+```powershell
+python -m pip install -r requirements.txt
+python -m uvicorn server.app:app --host 0.0.0.0 --port 8000
+```
+
+In a second terminal:
+
+```powershell
+cd agnidrishti_app
+flutter pub get
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
+```
+
+Use `http://10.0.2.2:8000` for an Android emulator, `http://127.0.0.1:8000`
+for an iOS simulator, or a reachable HTTPS/LAN URL on a physical device. Before
+enabling push notifications, create the Firebase project, run
+`flutterfire configure`, add the generated Android/iOS configuration files, and
+enable the Firebase build plugins; the repository currently ships notification
+scaffolding only. The backend must have its prepared `data/processed/` artifacts.
+The first debug-emulator render can take approximately 16 seconds. For a
+reproducible debug build, use `flutter build apk --debug`; the verified v0.1.0
+APK is available from the [AgniDrishti v0.1.0 release](https://github.com/vixen2006/AgniDrishti/releases/tag/agnidrishti-v0.1.0).
+See [`agnidrishti_app/README.md`](agnidrishti_app/README.md) for Firebase,
+environment, and API details.
+
 ## Current prototype results (built & measured 2 Sep 2026)
 
 - 5,945,275 VIIRS detections ingested (2015–2024) → **3,074 thermal sources**
