@@ -125,6 +125,20 @@ def test_alerts2_summary_and_rows(api_client):
     assert api_client.get("/api/alerts2/archive?days=0").status_code == 422
 
 
+def test_alerts2_geojson_shape(api_client):
+    r = api_client.get("/api/alerts2.geojson")
+    assert r.status_code == 200
+    d = r.json()
+    assert d["type"] == "FeatureCollection"
+    for feature in d["features"]:
+        assert feature["type"] == "Feature"
+        assert feature["geometry"]["type"] == "Point"
+        lon, lat = feature["geometry"]["coordinates"]
+        assert isinstance(lon, (int, float)) and isinstance(lat, (int, float))
+        assert {"key", "severity", "status"} <= set(feature["properties"])
+    assert api_client.get("/api/alerts2.geojson?status=bogus").status_code == 422
+
+
 def test_alert_key_path_validation(api_client):
     for bad in ("not-a-key", "a_1_2", "a_21.338_78.969;drop", "%3Cscript%3E"):
         assert api_client.get(f"/api/alerts2/{bad}").status_code == 404, bad

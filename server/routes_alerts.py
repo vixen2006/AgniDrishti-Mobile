@@ -398,9 +398,32 @@ def alerts2(tier: str = Query("all"), status: str = Query("all")):
                      "proximity to known industry, not attribution; near-real-time (<=3 h)")}
 
 
+@router.get("/api/alerts2.geojson")
+def alerts2_geojson(tier: str = Query("all"), status: str = Query("all")):
+    """Small GeoJSON projection for mobile maps; avoids the KML export payload."""
+    _validate(tier, status)
+    current = sorted(_fetch("current = 1"), key=_sort_key)
+    rows = _apply_filters(current, tier, status)
+    features = []
+    for alert in rows:
+        properties = dict(alert)
+        properties.pop("lat", None)
+        properties.pop("lon", None)
+        properties.pop("current", None)
+        features.append({
+                     "type": "Feature",
+                     "geometry": {
+                         "type": "Point",
+                         "coordinates": [alert["lon"], alert["lat"]],
+                     },
+                     "properties": properties,
+        })
+    return {"type": "FeatureCollection", "features": features}
+
+
 @router.get("/api/alerts2/archive")
 def alerts2_archive(days: int = Query(30, ge=1, le=3650), tier: str = Query("all"),
-                    status: str = Query("all")):
+                             status: str = Query("all")):
     _validate(tier, status)
     cutoff = _iso_ago(days * 24)
     rows = _fetch("last_seen >= ? OR current = 1", (cutoff,))
